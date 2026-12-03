@@ -38,26 +38,38 @@ public final class OriginalLightChunkIndexes {
         }
         BlockPos controlPos = OriginalLightAdapter.controlPosition(pos, state);
         LevelChunk chunk = loadedChunk(level, controlPos);
-        if (chunk == null) {
+        if (chunk == null || !chunk.hasData(ModAttachments.ORIGINAL_LIGHT_INDEX)) {
             return;
         }
-        chunk.getExistingData(ModAttachments.ORIGINAL_LIGHT_INDEX).ifPresent(index -> {
-            if (index.remove(controlPos, level.getMinBuildHeight())) {
-                chunk.setUnsaved(true);
+        OriginalLightChunkIndex index = chunk.getData(ModAttachments.ORIGINAL_LIGHT_INDEX);
+        if (index.remove(controlPos, level.getMinBuildHeight())) {
+            if (index.isEmpty()) {
+                chunk.removeData(ModAttachments.ORIGINAL_LIGHT_INDEX);
             }
-        });
+            chunk.setUnsaved(true);
+        }
     }
 
     /**
-     * Refreshes indexed controls. A missing or old attachment is rebuilt by
-     * scanning once, which covers contraption operations that omit attachments.
+     * Refreshes indexed controls for a chunk that already carries an attachment.
+     * Chunks without the attachment are skipped without instantiating one.
      */
     public static void refreshLoadedChunk(ServerLevel level, LevelChunk chunk) {
-        OriginalLightChunkIndex index = chunk.getExistingData(ModAttachments.ORIGINAL_LIGHT_INDEX).orElse(null);
-        if (index == null || index.needsRebuild()) {
-            index = chunk.getData(ModAttachments.ORIGINAL_LIGHT_INDEX);
+        if (!chunk.hasData(ModAttachments.ORIGINAL_LIGHT_INDEX)) {
+            return;
+        }
+        OriginalLightChunkIndex index = chunk.getData(ModAttachments.ORIGINAL_LIGHT_INDEX);
+        if (index.needsRebuild()) {
             rebuild(level, chunk, index);
             SimplyLightSmart.LOGGER.debug("Rebuilt original-light index for chunk {} in {}", chunk.getPos(), level.dimension().location());
+            if (index.isEmpty()) {
+                chunk.removeData(ModAttachments.ORIGINAL_LIGHT_INDEX);
+                chunk.setUnsaved(true);
+                return;
+            }
+        } else if (index.isEmpty()) {
+            chunk.removeData(ModAttachments.ORIGINAL_LIGHT_INDEX);
+            return;
         } else {
             SimplyLightSmart.LOGGER.debug("Reused original-light index for chunk {} in {}", chunk.getPos(), level.dimension().location());
         }
@@ -73,6 +85,9 @@ public final class OriginalLightChunkIndexes {
             OriginalLightAdapter.refreshLocal(level, pos);
         }
         if (changed) {
+            if (index.isEmpty()) {
+                chunk.removeData(ModAttachments.ORIGINAL_LIGHT_INDEX);
+            }
             chunk.setUnsaved(true);
         }
     }

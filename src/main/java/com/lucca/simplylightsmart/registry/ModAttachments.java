@@ -14,7 +14,9 @@ public final class ModAttachments {
             NeoForgeRegistries.Keys.ATTACHMENT_TYPES, SimplyLightSmart.MOD_ID);
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<OriginalLightChunkIndex>> ORIGINAL_LIGHT_INDEX =
-            ATTACHMENTS.register("original_light_index", () -> AttachmentType.serializable(OriginalLightChunkIndex::new).build());
+            ATTACHMENTS.register("original_light_index", () -> AttachmentType.builder(OriginalLightChunkIndex::new)
+                    .serialize(OriginalLightChunkIndex.SERIALIZER)
+                    .build());
 
     private ModAttachments() {
     }
