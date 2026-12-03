@@ -2,6 +2,15 @@
 
 All notable changes to Simply Light - Smart! are documented in this file.
 
+## [0.7.2] - 2026-12-03
+
+### Changed
+
+- Eliminated unnecessary chunk attachment allocation, NBT serialization, and
+  deferred chunk-load queuing on chunks that do not contain Simply Light blocks.
+- Switched deferred light queues to primitive FastUtil maps and added cleanup on
+  chunk unload to reduce server-thread CPU and memory overhead.
+
 ## [0.7.1] - 2026-10-15
 
 ### Fixed
