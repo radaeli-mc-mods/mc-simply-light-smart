@@ -1,6 +1,7 @@
 package com.lucca.simplylightsmart.original;
 
 import com.lucca.simplylightsmart.SimplyLightSmart;
+import com.lucca.simplylightsmart.registry.ModAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -54,8 +55,30 @@ public final class OriginalLightEvents {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        if (event.getChunk() instanceof LevelChunk chunk) {
+        if (!(event.getChunk() instanceof LevelChunk chunk)) {
+            return;
+        }
+        if (!chunk.hasData(ModAttachments.ORIGINAL_LIGHT_INDEX)) {
+            if (!DeferredLightWork.hasPendingChunkWork(level, chunk.getPos().toLong())) {
+                return;
+            }
             DeferredLightWork.enqueueLoadedChunk(level, chunk);
+            return;
+        }
+        OriginalLightChunkIndex index = chunk.getData(ModAttachments.ORIGINAL_LIGHT_INDEX);
+        if (index.isEmpty() && !index.needsRebuild()) {
+            chunk.removeData(ModAttachments.ORIGINAL_LIGHT_INDEX);
+            if (!DeferredLightWork.hasPendingChunkWork(level, chunk.getPos().toLong())) {
+                return;
+            }
+        }
+        DeferredLightWork.enqueueLoadedChunk(level, chunk);
+    }
+
+    @SubscribeEvent
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel level && event.getChunk() instanceof LevelChunk chunk) {
+            DeferredLightWork.onChunkUnload(level, chunk.getPos().toLong());
         }
     }
 
