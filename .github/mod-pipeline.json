@@ -4,7 +4,7 @@
   "java": [21],
   "checks": ["check"],
   "curseforge": {
-    "projectId": "0",
+    "projectId": "1638274",
     "releaseType": "auto"
   },
   "targets": [
