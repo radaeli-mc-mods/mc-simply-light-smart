@@ -2,14 +2,23 @@
 
 All notable changes to Simply Light - Smart! are documented in this file.
 
+## [0.7.3] - 2026-12-11
+
+### Fixed
+
+- The shader patcher creates the `SLSmart` variant again with Euphoria Patches
+  1.11.6 (Complementary r5.10.1).
+- A failed shader patch no longer leaves a half-built folder in the shader
+  menu, and leftovers from earlier versions are removed on startup.
+
 ## [0.7.2] - 2026-12-03
 
 ### Changed
 
 - Eliminated unnecessary chunk attachment allocation, NBT serialization, and
-  deferred chunk-load queuing on chunks that do not contain Simply Light blocks.
+  deferred chunk-load queuing on chunks that do not contain Simply Light blocks, reducing impact on server's TPS.
 - Switched deferred light queues to primitive FastUtil maps and added cleanup on
-  chunk unload to reduce server-thread CPU and memory overhead.
+  chunk unload to reduce server-thread CPU and memory overhead, reducing impact on server's TPS.
 
 ## [0.7.1] - 2026-10-15
 

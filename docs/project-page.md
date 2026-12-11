@@ -75,8 +75,8 @@ beside it. The original packs are never changed.
 - [Simply Light 1.5.3+1.21.1-b4](https://www.curseforge.com/minecraft/mc-mods/simply-light)
 - Optional [Sable](https://github.com/ryanhcode/sable) 2.0.3 support for
   sublevel-aware linking
-- Shader patcher tested with Complementary Reimagined and Unbound r5.8.1 with
-  Euphoria Patches 1.9.3, and r5.9 with Euphoria Patches 1.10.0
+- Shader patcher works with Complementary Reimagined and Unbound r5.8.1
+  (Euphoria Patches 1.9.3), r5.9 (1.10.0), r5.10 (1.11.2), and r5.10.1 (1.11.6)
 
 The addon does not require Create or Sable to run.
 
