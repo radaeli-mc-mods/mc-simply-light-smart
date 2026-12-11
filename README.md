@@ -37,7 +37,7 @@ Use your existing Simply Light blocks as usual. The addon adds smart versions of
 **Supported shaders show the same dimming as the lights.** Solas, BSL, and the base Complementary Reimagined and Unbound packs work without extra setup. With Euphoria Patches, you can select the optional **SLSmart** variant generated for Complementary in the shader menu.
 
 - The patcher leaves the original shader pack unchanged.
-- Tested with Complementary Reimagined or Unbound r5.8.1 and Euphoria Patches 1.9.3, and r5.9 with Euphoria Patches 1.10.0.
+- Works with Complementary Reimagined or Unbound r5.8.1 (Euphoria Patches 1.9.3), r5.9 (1.10.0), r5.10 (1.11.2), and r5.10.1 (1.11.6).
 
 <p align="center" style="text-align: center;"><img src="https://raw.githubusercontent.com/radaelilucca/mc-simply-light-smart/main/docs/gallery/AE%20-%20shader.gif" alt="Simply Light blocks with shader support" width="300"></p>
 
