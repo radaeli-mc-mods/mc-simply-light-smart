@@ -74,6 +74,7 @@ final class SmartShaderPackPatcher {
         if (!Files.isDirectory(shaderpacks)) {
             return;
         }
+        removeOrphanedTemporaryDirectories(shaderpacks);
 
         try (var entries = Files.list(shaderpacks)) {
             entries.filter(SmartShaderPackPatcher::isCandidate)
@@ -82,6 +83,21 @@ final class SmartShaderPackPatcher {
         } catch (IOException exception) {
             SimplyLightSmart.LOGGER.warn("Unable to inspect shaderpacks for Simply Light - Smart! support", exception);
             SmartShaderPatchNotifications.failed("shaderpacks", conciseReason(exception));
+        }
+    }
+
+    /** Clears leftovers from interrupted runs, including those named after earlier addon versions. */
+    private static void removeOrphanedTemporaryDirectories(Path shaderpacks) {
+        try (var entries = Files.list(shaderpacks)) {
+            List<Path> leftovers = entries
+                    .filter(Files::isDirectory)
+                    .filter(path -> path.getFileName().toString().endsWith(TEMP_SUFFIX))
+                    .toList();
+            for (Path leftover : leftovers) {
+                removeManagedTemporaryDirectory(leftover, shaderpacks);
+            }
+        } catch (IOException exception) {
+            SimplyLightSmart.LOGGER.warn("Could not remove leftover Simply Light - Smart! temporary shader packs", exception);
         }
     }
 
@@ -98,6 +114,7 @@ final class SmartShaderPackPatcher {
         String sourceName = source.getFileName().toString();
         String targetName = withoutZipExtension(outputSourceName(sourceName)) + " + " + PATCH_LABEL + "_" + SimplyLightSmart.version();
         Path target = shaderpacks.resolve(targetName);
+        Path temporary = shaderpacks.resolve(targetName + TEMP_SUFFIX);
         try {
             SourceKind kind = SourceKind.EUPHORIA;
             if (sourceAlreadyPatched(source, kind)) {
@@ -113,7 +130,6 @@ final class SmartShaderPackPatcher {
                 throw new IOException("an existing folder has the generated-pack name but is not managed by Simply Light - Smart!");
             }
 
-            Path temporary = shaderpacks.resolve(targetName + TEMP_SUFFIX);
             removeManagedTemporaryDirectory(temporary, shaderpacks);
             copySource(source, temporary);
             applyPatch(temporary, kind);
@@ -125,6 +141,12 @@ final class SmartShaderPackPatcher {
         } catch (Exception exception) {
             SimplyLightSmart.LOGGER.warn("Could not create patched shader pack from {}", sourceName, exception);
             SmartShaderPatchNotifications.failed(sourceName, conciseReason(exception));
+            // A half-patched copy would otherwise show up as a selectable shader pack.
+            try {
+                removeManagedTemporaryDirectory(temporary, shaderpacks);
+            } catch (IOException cleanupException) {
+                SimplyLightSmart.LOGGER.warn("Could not remove temporary shader pack {}", temporary.getFileName(), cleanupException);
+            }
         }
     }
 
@@ -726,11 +748,14 @@ final class SmartShaderPackPatcher {
                 + indentation + "emission = simplyLightSmartTextureIsOff > 0.0 ? 0.0 : max(1.0, (simplyLightSmartVisualBaseEmission - 0.1) * 2.5);\n";
     }
 
+    /**
+     * Only identifies the layout. It must not reach into neighbouring lines: Euphoria 1.11.6
+     * moved the tinted-glass case that used to follow the last native modded colour.
+     */
     private static String euphoriaVoxelizationAnchor(EuphoriaSchema schema) {
         String indentation = schema == EuphoriaSchema.LEGACY ? "                                " : "                                        ";
         String pinkMaterial = schema == EuphoriaSchema.LEGACY ? " 80" : "80";
-        return indentation + "if (mat == 21024) return " + pinkMaterial + "; // Pink Modded Blocks\n"
-                + indentation + "if (mat == 30008) return 254; // Tinted Glass";
+        return indentation + "if (mat == 21024) return " + pinkMaterial + "; // Pink Modded Blocks\n";
     }
 
     /**
