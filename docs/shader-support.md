@@ -68,3 +68,16 @@ Confira os sinais 3/4, 13/14 (luz fraca) e 15 (apagado), incluindo ao menos
 vermelho, azul e verde e as famílias slab, painel e bloco inteiro. No modo
 `default_off`, confira também os sinais 0/1. A confirmação visual da correção
 permanece pendente desse teste.
+
+## Euphoria 1.11.6 (Complementary r5.10.1)
+
+O patcher 0.7.2 recusava o pack com `unsupported or inconsistent Euphoria
+material schema`. A detecção de layout exigia que o caso do Tinted Glass viesse
+logo depois do rosa em `lightVoxelization.glsl`; o 1.11.6 o moveu para o fim do
+ramo emissivo. A âncora agora usa somente a linha do material 21024. Nenhuma
+âncora de inserção depende dessas linhas, então o formato `13` foi mantido.
+
+Verificação em 2026-12-11, fora do jogo: o patcher gerou as variantes de
+Reimagined e Unbound com Euphoria 1.9.3, 1.11.2 e 1.11.6, e o GLSL e o
+`ph_lights.json` inseridos no 1.11.6 são idênticos aos do 1.11.2. A compilação
+dos shaders na GPU e o visual em jogo não foram conferidos.
